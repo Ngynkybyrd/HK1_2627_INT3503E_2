@@ -1,0 +1,17 @@
+services:
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+
+  api:
+    build: .
+    ports:
+      - "5002:5002"
+    environment:
+      - JWT_SECRET=${JWT_SECRET:?Set JWT_SECRET in .env}
+      - DATABASE_PATH=/tmp/data.db
+      - RATELIMIT_STORAGE_URI=redis://redis:6379
+      - FORCE_HTTPS=false
+    depends_on:
+      - redis

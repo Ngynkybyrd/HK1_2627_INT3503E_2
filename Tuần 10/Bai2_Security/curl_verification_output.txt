@@ -1,0 +1,173 @@
+﻿==========================================================
+BAI 2 - KIEM THU 4 LOP BAO VE BANG CURL (HTTPS)
+==========================================================
+
+[1] LOP 4 (JWT) - Goi POST /api/items KHONG co token (ky vong: 401)
+HTTP/1.1 401 UNAUTHORIZED
+Server: Werkzeug/3.1.9 Python/3.14.5
+Date: Tue, 08 Dec 2026 16:32:20 GMT
+Content-Type: application/json
+Content-Length: 26
+X-RateLimit-Limit: 10
+X-RateLimit-Remaining: 9
+X-RateLimit-Reset: 1796747601
+Retry-After: 60
+Cache-Control: no-store, private
+Permissions-Policy: browsing-topics=()
+X-Frame-Options: DENY
+X-Content-Type-Options: nosniff
+Content-Security-Policy: default-src 'none'
+Strict-Transport-Security: max-age=31536000; includeSubDomains
+Referrer-Policy: strict-origin-when-cross-origin
+Connection: close
+
+{"error":"missing token"}
+
+
+[2] LOP 4 (JWT) - Goi POST /api/items voi token SAI chu ky (ky vong: 401)
+HTTP/1.1 401 UNAUTHORIZED
+Server: Werkzeug/3.1.9 Python/3.14.5
+Date: Tue, 08 Dec 2026 16:32:20 GMT
+Content-Type: application/json
+Content-Length: 26
+X-RateLimit-Limit: 10
+X-RateLimit-Remaining: 8
+X-RateLimit-Reset: 1796747601
+Retry-After: 60
+Cache-Control: no-store, private
+Permissions-Policy: browsing-topics=()
+X-Frame-Options: DENY
+X-Content-Type-Options: nosniff
+Content-Security-Policy: default-src 'none'
+Strict-Transport-Security: max-age=31536000; includeSubDomains
+Referrer-Policy: strict-origin-when-cross-origin
+Connection: close
+
+{"error":"invalid token"}
+
+
+[3] DANG NHAP lay JWT hop le (Alice & Bob)
+Alice token OK (prefix): eyJhbGciOiJIUzI1NiIsInR5cCI6IkpX...
+Bob token OK (prefix):   eyJhbGciOiJIUzI1NiIsInR5cCI6IkpX...
+
+[4] LOP 2 (Talisman Security Headers) - GET /api/me (ky vong: 200 + HSTS, CSP, nosniff, DENY, no-store)
+HTTP/1.1 200 OK
+Server: Werkzeug/3.1.9 Python/3.14.5
+Date: Tue, 08 Dec 2026 16:32:20 GMT
+Content-Type: application/json
+Content-Length: 56
+X-RateLimit-Limit: 60
+X-RateLimit-Remaining: 59
+X-RateLimit-Reset: 1796747601
+Retry-After: 60
+Cache-Control: no-store, private
+Permissions-Policy: browsing-topics=()
+X-Frame-Options: DENY
+X-Content-Type-Options: nosniff
+Content-Security-Policy: default-src 'none'
+Strict-Transport-Security: max-age=31536000; includeSubDomains
+Referrer-Policy: strict-origin-when-cross-origin
+Connection: close
+
+{"email":"alice@example.edu","id":"1","roles":["user"]}
+
+
+[5] LOP 4 (Input Validation & Anti Mass-Assignment) - POST /api/items du lieu sai (ky vong: 400)
+HTTP/1.1 400 BAD REQUEST
+Server: Werkzeug/3.1.9 Python/3.14.5
+Date: Tue, 08 Dec 2026 16:32:20 GMT
+Content-Type: application/json
+Content-Length: 248
+X-RateLimit-Limit: 10
+X-RateLimit-Remaining: 9
+X-RateLimit-Reset: 1796747601
+Retry-After: 60
+Cache-Control: no-store, private
+Permissions-Policy: browsing-topics=()
+X-Frame-Options: DENY
+X-Content-Type-Options: nosniff
+Content-Security-Policy: default-src 'none'
+Strict-Transport-Security: max-age=31536000; includeSubDomains
+Referrer-Policy: strict-origin-when-cross-origin
+Connection: close
+
+{"details":[{"field":"name","message":"String should have at least 1 character"},{"field":"price","message":"Input should be greater than or equal to 0"},{"field":"owner_id","message":"Extra inputs are not permitted"}],"error":"validation failed"}
+
+
+[6] CRUD hop le - POST /api/items voi token + JSON hop le (ky vong: 201)
+HTTP/1.1 201 CREATED
+Server: Werkzeug/3.1.9 Python/3.14.5
+Date: Tue, 08 Dec 2026 16:32:20 GMT
+Content-Type: application/json
+Content-Length: 124
+X-RateLimit-Limit: 10
+X-RateLimit-Remaining: 8
+X-RateLimit-Reset: 1796747601
+Retry-After: 60
+Cache-Control: no-store, private
+Permissions-Policy: browsing-topics=()
+X-Frame-Options: DENY
+X-Content-Type-Options: nosniff
+Content-Security-Policy: default-src 'none'
+Strict-Transport-Security: max-age=31536000; includeSubDomains
+Referrer-Policy: strict-origin-when-cross-origin
+Connection: close
+
+{"created_at":"2026-12-08T16:32:20.950792+00:00","id":1,"name":"Designing APIs","owner_id":1,"price":180000.0,"quantity":2}
+
+
+[7] CHONG BOLA (OWASP API1) - Bob thu doc item #1 cua Alice (ky vong: 403)
+HTTP/1.1 403 FORBIDDEN
+Server: Werkzeug/3.1.9 Python/3.14.5
+Date: Tue, 08 Dec 2026 16:32:20 GMT
+Content-Type: application/json
+Content-Length: 22
+X-RateLimit-Limit: 60
+X-RateLimit-Remaining: 59
+X-RateLimit-Reset: 1796747601
+Retry-After: 60
+Cache-Control: no-store, private
+Permissions-Policy: browsing-topics=()
+X-Frame-Options: DENY
+X-Content-Type-Options: nosniff
+Content-Security-Policy: default-src 'none'
+Strict-Transport-Security: max-age=31536000; includeSubDomains
+Referrer-Policy: strict-origin-when-cross-origin
+Connection: close
+
+{"error":"forbidden"}
+
+
+[8] LOP 3 (Rate Limit) - Gui lien tiep POST /api/items vuot 10 req/phut (ky vong: 201 -> 429 + Retry-After)
+  Request #3 (Alice) -> HTTP 201
+  Request #4 (Alice) -> HTTP 201
+  Request #5 (Alice) -> HTTP 201
+  Request #6 (Alice) -> HTTP 201
+  Request #7 (Alice) -> HTTP 201
+  Request #8 (Alice) -> HTTP 201
+  Request #9 (Alice) -> HTTP 201
+  Request #10 (Alice) -> HTTP 201
+  Request #11 (Alice) -> HTTP 429
+
+Chi tiet response khi bi chan rate-limit (request #12):
+HTTP/1.1 429 TOO MANY REQUESTS
+Server: Werkzeug/3.1.9 Python/3.14.5
+Date: Tue, 08 Dec 2026 16:32:21 GMT
+Content-Type: application/json
+Content-Length: 57
+X-RateLimit-Limit: 10
+X-RateLimit-Remaining: 0
+X-RateLimit-Reset: 1796747601
+Retry-After: 59
+Cache-Control: no-store, private
+Permissions-Policy: browsing-topics=()
+X-Frame-Options: DENY
+X-Content-Type-Options: nosniff
+Content-Security-Policy: default-src 'none'
+Strict-Transport-Security: max-age=31536000; includeSubDomains
+Referrer-Policy: strict-origin-when-cross-origin
+Connection: close
+
+{"detail":"10 per 1 minute","error":"too many requests"}
+
+
