@@ -1,0 +1,51 @@
+==================================================================
+DEMO WEBHOOK THANH TOAN (SLIDE 33-34)
+==================================================================
+
+[Payload payment.paid]
+{
+  "event_id": "evt_20261209_pay_001",
+  "event_type": "payment.paid",
+  "api_version": "2026-12-01",
+  "created_at": "2026-12-09T10:04:14.681421+00:00",
+  "data": {
+    "payment_id": "pay_98421",
+    "order_id": "ord_2026_001",
+    "merchant_id": "m_vn_42",
+    "amount": 500000,
+    "currency": "VND",
+    "status": "paid",
+    "paid_at": "2026-12-09T10:04:14.681421+00:00"
+  }
+}
+
+[Kich ban 1] Lan dau receiver tra 500 -> Sender retry voi Exponential Backoff + Jitter
+  Attempt #1: HTTP 500 | backoff=0.345s | body={"attempt":"1","error":"temporary merchant outage (simulated 500)","event_id":"evt_20261209_pay_001"}
+  Attempt #2: HTTP 200 | backoff=0.0s | body={"duplicate":false,"event_id":"evt_20261209_pay_001","event_type":"payment.paid","status":"processed"}
+  => Delivered: True
+
+[Kich ban 2] At-least-once: gui lai CUNG event_id lan nua (kiem tra chong cong trung doanh thu)
+  Duplicate Attempt #1: HTTP 200 | body={"duplicate":true,"event_id":"evt_20261209_pay_001","message":"Event already processed; business logic skipped.","status":"duplicate_ignored"}
+
+[Kich ban 3] Gui webhook sai chu ky HMAC (ky vong: 401 va Sender KHONG retry 401)
+  Total attempts (khong retry 401): 1
+  Attempt #1: HTTP 401 | body={"detail":"signature mismatch","error":"unauthorized"}
+
+[Tong ket so cai Merchant (GET /merchant/summary)]
+{
+  "ledger": [
+    {
+      "amount": 500000,
+      "currency": "VND",
+      "event_id": "evt_20261209_pay_001",
+      "order_id": "ord_2026_001",
+      "payment_id": "pay_98421",
+      "recorded_at": "2026-12-09T10:04:15.075616+00:00"
+    }
+  ],
+  "total_deliveries_received": 4,
+  "total_revenue": 500000,
+  "unique_events_processed": 1
+}
+
+KET LUAN: Du nhan 3 luot goi (500 -> 200 -> duplicate 200) + 1 luot 401, doanh thu chi cong DUNG 1 LAN = 500,000 VND.
